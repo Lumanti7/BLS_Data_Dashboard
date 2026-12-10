@@ -4,11 +4,6 @@ import plotly.express as px
 
 from pathlib import Path
 
-
-
-
-
-
 indicators = {
     "nonfarm_employment": "Nonfarm Employment",
     "unemployment_rate": "Unemployment Rate",
@@ -164,3 +159,81 @@ with col2:
     )
 
     st.plotly_chart(fig)
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    participation_df = df.rename(columns=indicators)
+
+    fig = px.line(
+        participation_df,
+        x="date",
+        y=[
+            "Labor Force Participation",
+            "Employment-Population Ratio"
+        ],
+        title="Labor Market Participation",
+        labels={
+            "date": "Date",
+            "value": "Percentage (%)",
+            "variable": "Indicator"
+        }
+    )
+
+    fig.update_layout(
+        legend=dict(
+            orientation="h",
+            y=-0.25
+        )
+    )
+
+    st.plotly_chart(fig)
+
+
+with col2:
+
+    fig = px.line(
+        df,
+        x="date",
+        y="average_hourly_earnings",
+        title="Average Hourly Earnings",
+        labels={
+            "date": "Date",
+            "average_hourly_earnings": "Hourly Earnings ($)"
+        }
+    )
+
+    st.plotly_chart(fig)
+
+job_growth = df.dropna(
+    subset=["nonfarm_employment_mom_change"]
+).copy()
+
+job_growth["Employment Change"] = (
+    job_growth["nonfarm_employment_mom_change"] >= 0
+).map({
+    True: "Gain or no change",
+    False: "Loss"
+})
+
+
+fig = px.bar(
+    job_growth,
+    x="date",
+    y="nonfarm_employment_mom_change",
+    color="Employment Change",
+    color_discrete_map={
+        "Gain or no change": "#2563EB",
+        "Loss": "#DC2626"
+    },
+    title="Monthly Change in Nonfarm Employment",
+    labels={
+        "date": "Date",
+        "nonfarm_employment_mom_change": "Job Change (thousands)"
+    }
+)
+
+fig.add_hline(y=0)
+
+st.plotly_chart(fig)
