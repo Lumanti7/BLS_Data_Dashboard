@@ -5,7 +5,7 @@ import streamlit as st
 
 from components.national_overview import render_national_overview
 from components.panels import apply_panel_styles
-
+from components.industry_analysis import render_industry_analysis
 
 st.set_page_config(
     page_title="US Labor Statistics Dashboard",
@@ -24,10 +24,21 @@ st.caption(
     "industry trends in the United States."
 )
 
-render_national_overview(df)
+# Dashboard tabs
+tab1, tab2 = st.tabs([
+    "National Overview",
+    "Industry Analysis",
+])
 
-st.divider()
 
+with tab1:
+    render_national_overview(df)
+
+
+with tab2:
+    render_industry_analysis(df)
+
+# Footer
 st.caption(
     "Source: US Bureau of Labor Statistics (BLS), "
     "Current Employment Statistics (CES) and "
