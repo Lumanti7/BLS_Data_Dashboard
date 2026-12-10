@@ -32,6 +32,8 @@ def process_data():
 
     rows = []
 
+    valid_months = [f"M{i:02d}" for i in range(1, 13)]
+
     # Extract observations from nested JSON
     for series in data["Results"]["series"]:
 
@@ -39,6 +41,9 @@ def process_data():
 
         for obs in series["data"]:
 
+            if obs["period"] not in valid_months:
+                continue  # Skip invalid month codes
+            
             month = obs["period"][1:]
 
             rows.append({
