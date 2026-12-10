@@ -31,6 +31,26 @@ st.set_page_config(
     layout="wide"
 )
 
+PANEL_BACKGROUND = st.get_option("theme.secondaryBackgroundColor") or "#F1F5F9"
+
+st.html(
+    f"""
+    <style>
+    [class*="st-key-panel-"] {{
+        background-color: {PANEL_BACKGROUND};
+    }}
+    </style>
+    """
+)
+
+
+def render_chart(fig, key):
+    fig.update_layout(
+        paper_bgcolor=PANEL_BACKGROUND,
+        plot_bgcolor=PANEL_BACKGROUND,
+    )
+    st.container(key=f"panel-{key}", border=True).plotly_chart(fig)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -70,48 +90,43 @@ col1, col2, col3, col4, col5 = st.columns(5)
 
 
 # Nonfarm employment
-col1.metric(
+col1.container(key="panel-nonfarm-metric", border=True).metric(
     label="Nonfarm Employment",
     value=f"{latest['nonfarm_employment'] / 1000:.2f} M",
     delta=f"{latest['nonfarm_employment_mom_change'] * 1000:+,.0f} jobs",
-    border=True
 )
 
 
 # Unemployment rate
-col2.metric(
+col2.container(key="panel-unemployment-metric", border=True).metric(
     label="Unemployment Rate",
     value=f"{latest['unemployment_rate']:.1f}%",
     delta=f"{latest['unemployment_rate_mom_change']:+.1f} pp",
     delta_color="inverse",
-    border=True
 )
 
 
 # Labor force participation
-col3.metric(
+col3.container(key="panel-participation-metric", border=True).metric(
     label="Labor Force Participation",
     value=f"{latest['labor_force_participation']:.1f}%",
     delta=f"{latest['labor_force_participation_mom_change']:+.1f} pp",
-    border=True
 )
 
 
 # Employment-population ratio
-col4.metric(
+col4.container(key="panel-employment-ratio-metric", border=True).metric(
     label="Employment-Population Ratio",
     value=f"{latest['employment_population_ratio']:.1f}%",
     delta=f"{latest['employment_population_ratio_mom_change']:+.1f} pp",
-    border=True
 )
 
 
 # Average hourly earnings
-col5.metric(
+col5.container(key="panel-earnings-metric", border=True).metric(
     label="Average Hourly Earnings",
     value=f"${latest['average_hourly_earnings']:.2f}",
     delta=f"{latest['average_hourly_earnings_mom_change']:+.2f} USD",
-    border=True
 )
 
 
@@ -142,7 +157,7 @@ with col1:
         }
     )
 
-    st.plotly_chart(fig)
+    render_chart(fig, "nonfarm-chart")
 
 
 with col2:
@@ -158,7 +173,7 @@ with col2:
         }
     )
 
-    st.plotly_chart(fig)
+    render_chart(fig, "unemployment-chart")
 
 col1, col2 = st.columns(2)
 
@@ -188,7 +203,7 @@ with col1:
         )
     )
 
-    st.plotly_chart(fig)
+    render_chart(fig, "participation-chart")
 
 
 with col2:
@@ -204,7 +219,7 @@ with col2:
         }
     )
 
-    st.plotly_chart(fig)
+    render_chart(fig, "earnings-chart")
 
 job_growth = df.dropna(
     subset=["nonfarm_employment_mom_change"]
@@ -236,4 +251,40 @@ fig = px.bar(
 
 fig.add_hline(y=0)
 
-st.plotly_chart(fig)
+render_chart(fig, "job-growth-chart")
+
+fig = px.line(
+    df,
+    x="date",
+    y="average_hourly_earnings_yoy_pct",
+    title="Year-over-Year Wage Growth",
+    labels={
+        "date": "Date",
+        "average_hourly_earnings_yoy_pct": "Annual Wage Growth (%)"
+    }
+)
+
+render_chart(fig, "wage-growth-chart")
+
+st.caption(
+    "Average hourly earnings are nominal and "
+    "are not adjusted for inflation."
+)
+
+st.divider()
+
+st.caption(
+    "Source: US Bureau of Labor Statistics (BLS), "
+    "Current Employment Statistics (CES) and "
+    "Current Population Survey (CPS)."
+)
+
+st.caption(
+    "Recent employment estimates may be preliminary "
+    "and subject to revision."
+)
+
+st.caption(
+    "Household survey data for October 2025 "
+    "are unavailable due to the lapse in appropriations."
+)
