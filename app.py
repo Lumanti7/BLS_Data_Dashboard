@@ -125,3 +125,42 @@ st.caption(
     "Seasonally adjusted monthly data | "
     "pp = percentage points"
 )
+
+# Plots of national overview section
+
+st.divider()
+
+st.header("National Labor Market Trends")
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    fig = px.line(
+        df,
+        x="date",
+        y="nonfarm_employment",
+        title="Nonfarm Payroll Employment",
+        labels={
+            "date": "Date",
+            "nonfarm_employment": "Employment (thousands)"
+        }
+    )
+
+    st.plotly_chart(fig)
+
+
+with col2:
+
+    fig = px.line(
+        df,
+        x="date",
+        y="unemployment_rate",
+        title="Unemployment Rate",
+        labels={
+            "date": "Date",
+            "unemployment_rate": "Unemployment Rate (%)"
+        }
+    )
+
+    st.plotly_chart(fig)
