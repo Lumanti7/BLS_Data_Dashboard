@@ -54,3 +54,74 @@ st.caption(
     "industry trends in the United States."
 )
 
+
+# National Overiew cards
+
+st.divider()
+
+st.header("National Labor Market Overview")
+
+# Extract the most recent observation
+latest = df.iloc[-1]
+
+latest_date = latest["date"]
+
+st.caption(
+    f"{latest_date:%B %Y} | Changes from the previous month"
+)
+
+# Create five columns for the summary cards
+col1, col2, col3, col4, col5 = st.columns(5)
+
+
+# Nonfarm employment
+col1.metric(
+    label="Nonfarm Employment",
+    value=f"{latest['nonfarm_employment'] / 1000:.2f} M",
+    delta=f"{latest['nonfarm_employment_mom_change'] * 1000:+,.0f} jobs",
+    border=True
+)
+
+
+# Unemployment rate
+col2.metric(
+    label="Unemployment Rate",
+    value=f"{latest['unemployment_rate']:.1f}%",
+    delta=f"{latest['unemployment_rate_mom_change']:+.1f} pp",
+    delta_color="inverse",
+    border=True
+)
+
+
+# Labor force participation
+col3.metric(
+    label="Labor Force Participation",
+    value=f"{latest['labor_force_participation']:.1f}%",
+    delta=f"{latest['labor_force_participation_mom_change']:+.1f} pp",
+    border=True
+)
+
+
+# Employment-population ratio
+col4.metric(
+    label="Employment-Population Ratio",
+    value=f"{latest['employment_population_ratio']:.1f}%",
+    delta=f"{latest['employment_population_ratio_mom_change']:+.1f} pp",
+    border=True
+)
+
+
+# Average hourly earnings
+col5.metric(
+    label="Average Hourly Earnings",
+    value=f"${latest['average_hourly_earnings']:.2f}",
+    delta=f"{latest['average_hourly_earnings_mom_change']:+.2f} USD",
+    border=True
+)
+
+
+st.caption(
+    "Source: US Bureau of Labor Statistics | "
+    "Seasonally adjusted monthly data | "
+    "pp = percentage points"
+)
