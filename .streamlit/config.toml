@@ -1,9 +1,12 @@
 [theme]
 base = "light"
-primaryColor = "#f28acd"
-backgroundColor = "#f8e0e0"
-secondaryBackgroundColor = "#F1F5F9"
+primaryColor = "#3159A8"
+backgroundColor = "#E6EDF5"
+secondaryBackgroundColor = "#FFFFFF"
 textColor = "#1E293B"
 font = "sans serif"
 
-chartCategoricalColors = ["#A21D6C", "#2563EB", "#0F766E"]
+chartCategoricalColors = ["#3159A8", "#0F766E", "#7C3E83"]
+
+
+#"#f28acd"
