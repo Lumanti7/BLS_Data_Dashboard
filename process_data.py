@@ -21,6 +21,42 @@ RATE_INDICATORS = [
     "employment_population_ratio"
 ]
 
+def calculate_changes(df: pd.DataFrame) -> pd.DataFrame:
+
+    df = df.copy()
+
+    # Calculate monthly and annual changes
+    for indicator in INDICATORS:
+
+        # Absolute monthly change
+        df[f"{indicator}_mom_change"] = (
+            df[indicator].diff(1)
+        )
+
+        # Absolute annual change
+        df[f"{indicator}_yoy_change"] = (
+            df[indicator].diff(12)
+        )
+
+        # Percentage growth for employment and earnings
+        if indicator not in RATE_INDICATORS:
+
+            df[f"{indicator}_mom_pct"] = (
+                df[indicator].pct_change(
+                    periods=1,
+                    fill_method=None
+                ) * 100
+            )
+
+            df[f"{indicator}_yoy_pct"] = (
+                df[indicator].pct_change(
+                    periods=12,
+                    fill_method=None
+                ) * 100
+            )
+
+    return df
+
 
 def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
     raw_file = Path(raw_file)
@@ -91,35 +127,7 @@ def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
     df = df.sort_index().asfreq("MS")
 
     # Pre-computation for dashboard
-    # Calculate monthly and annual changes
-    for indicator in INDICATORS:
-
-        # Absolute monthly change
-        df[f"{indicator}_mom_change"] = (
-            df[indicator].diff(1)
-        )
-
-        # Absolute annual change
-        df[f"{indicator}_yoy_change"] = (
-            df[indicator].diff(12)
-        )
-
-        # Percentage growth for employment and earnings
-        if indicator not in RATE_INDICATORS:
-
-            df[f"{indicator}_mom_pct"] = (
-                df[indicator].pct_change(
-                    periods=1,
-                    fill_method=None
-                ) * 100
-            )
-
-            df[f"{indicator}_yoy_pct"] = (
-                df[indicator].pct_change(
-                    periods=12,
-                    fill_method=None
-                ) * 100
-            )
+    df = calculate_changes(df)
 
     # Save processed data
     output_file.parent.mkdir(
