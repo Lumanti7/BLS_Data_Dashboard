@@ -6,6 +6,7 @@ import streamlit as st
 from components.national_overview import render_national_overview
 from components.panels import apply_panel_styles
 from components.industry_analysis import render_industry_analysis
+from components.data_explorer import render_data_explorer
 
 st.set_page_config(
     page_title="US Labor Statistics Dashboard",
@@ -25,9 +26,10 @@ st.caption(
 )
 
 # Dashboard tabs
-tab1, tab2 = st.tabs([
+tab1, tab2, tab3 = st.tabs([
     "National Overview",
     "Industry Analysis",
+    "Data Explorer"
 ])
 
 
@@ -37,6 +39,9 @@ with tab1:
 
 with tab2:
     render_industry_analysis(df)
+
+with tab3:
+    render_data_explorer(df)
 
 # Footer
 st.caption(
