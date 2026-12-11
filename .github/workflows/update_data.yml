@@ -9,6 +9,57 @@ on:
         type: boolean
         default: false
 
+  # BLS Employment Situation release dates for 2027
+  schedule:
+
+    # January 8
+    - cron: "15 9 8 1 *"
+      timezone: "America/New_York"
+
+    # February 5
+    - cron: "15 9 5 2 *"
+      timezone: "America/New_York"
+
+    # March 5
+    - cron: "15 9 5 3 *"
+      timezone: "America/New_York"
+
+    # April 2
+    - cron: "15 9 2 4 *"
+      timezone: "America/New_York"
+
+    # May 7
+    - cron: "15 9 7 5 *"
+      timezone: "America/New_York"
+
+    # June 4
+    - cron: "15 9 4 6 *"
+      timezone: "America/New_York"
+
+    # July 2
+    - cron: "15 9 2 7 *"
+      timezone: "America/New_York"
+
+    # August 6
+    - cron: "15 9 6 8 *"
+      timezone: "America/New_York"
+
+    # September 3
+    - cron: "15 9 3 9 *"
+      timezone: "America/New_York"
+
+    # October 8
+    - cron: "15 9 8 10 *"
+      timezone: "America/New_York"
+
+    # November 5
+    - cron: "15 9 5 11 *"
+      timezone: "America/New_York"
+
+    # December 3
+    - cron: "15 9 3 12 *"
+      timezone: "America/New_York"
+
 permissions:
   contents: write
 
@@ -55,8 +106,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Verify expected release month
+        if: github.event_name == 'schedule'
+        run: |
+          python verify_release_month.py \
+            --data-file data/staging/bls_data_new.csv
+
       - name: Publish updated data
-        if: ${{ inputs.publish && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        if: ${{ (github.event_name == 'schedule' || inputs.publish) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
           # Check whether the processed dataset has changed
           if cmp -s data/processed/bls_data.csv data/staging/bls_data_merged.csv; then
