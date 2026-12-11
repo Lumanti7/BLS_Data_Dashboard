@@ -14,10 +14,7 @@ def render_sidebar(df: pd.DataFrame) -> pd.DataFrame:
     start_date, end_date = st.sidebar.select_slider(
         "Select date range",
         options=dates,
-        value=(
-            dates[max(0, len(dates) - 36)],
-            dates[-1]
-        ),
+        value=(dates[0], dates[-1]),
         format_func=lambda d: d.strftime("%b %Y"),
         key="dashboard-date-range",
     )
