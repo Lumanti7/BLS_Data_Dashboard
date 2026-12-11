@@ -1,0 +1,42 @@
+name: Update BLS Data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-data:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install pandas requests
+
+      - name: Collect and process data
+        run: |
+          python update_data.py \
+            --raw-file data/staging/bls_raw_new.json \
+            --output-file data/staging/bls_data_new.csv
+
+      - name: Upload generated files
+        uses: actions/upload-artifact@v7
+        with:
+          name: bls-data-test
+          path: |
+            data/staging/bls_raw_new.json
+            data/staging/bls_data_new.csv
+          if-no-files-found: error
+          retention-days: 7
