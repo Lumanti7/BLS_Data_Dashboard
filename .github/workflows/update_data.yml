@@ -2,9 +2,15 @@ name: Update BLS Data
 
 on:
   workflow_dispatch:
+  inputs:
+      publish:
+        description: "Publish updated data to production"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   update-data:
@@ -48,3 +54,28 @@ jobs:
             data/staging/bls_data_merged.csv
           if-no-files-found: error
           retention-days: 7
+          
+      - name: Publish updated data
+        if: ${{ inputs.publish && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          # Check whether the processed dataset has changed
+          if cmp -s data/processed/bls_data.csv data/staging/bls_data_merged.csv; then
+            echo "No changes detected. Nothing to publish."
+            exit 0
+          fi
+
+          # Replace production files
+          cp data/staging/bls_raw_new.json data/raw/bls_raw.json
+          cp data/staging/bls_data_merged.csv data/processed/bls_data.csv
+
+          # Configure Git identity
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Stage updated production files
+          git add data/raw/bls_raw.json
+          git add data/processed/bls_data.csv
+
+          # Commit and push
+          git commit -m "Automated BLS labor statistics update"
+          git push
