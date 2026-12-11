@@ -25,7 +25,8 @@ RATE_INDICATORS = [
 def _render_data_table(
     df: pd.DataFrame,
     selected: list,
-    include_changes: bool
+    include_absolute: bool,
+    include_percentage: bool
 ) -> None:
 
     columns = ["date"]
@@ -51,8 +52,8 @@ def _render_data_table(
         columns.append(indicator)
         column_names[indicator] = f"{name} ({unit})"
 
-        # Include precomputed changes if selected
-        if include_changes:
+        # Include absolute monthly and annual changes
+        if include_absolute:
 
             mom = f"{indicator}_mom_change"
             yoy = f"{indicator}_yoy_change"
@@ -62,16 +63,17 @@ def _render_data_table(
             column_names[mom] = f"{name} MoM ({change_unit})"
             column_names[yoy] = f"{name} YoY ({change_unit})"
 
-            if indicator not in RATE_INDICATORS:
 
-                mom_pct = f"{indicator}_mom_pct"
-                yoy_pct = f"{indicator}_yoy_pct"
+        # Include percentage growth for non-rate indicators
+        if include_percentage and indicator not in RATE_INDICATORS:
 
-                columns.extend([mom_pct, yoy_pct])
+            mom_pct = f"{indicator}_mom_pct"
+            yoy_pct = f"{indicator}_yoy_pct"
 
-                column_names[mom_pct] = f"{name} MoM (%)"
-                column_names[yoy_pct] = f"{name} YoY (%)"
+            columns.extend([mom_pct, yoy_pct])
 
+            column_names[mom_pct] = f"{name} MoM (%)"
+            column_names[yoy_pct] = f"{name} YoY (%)"
     # Prepare selected data
     display_df = df[columns].copy()
 
@@ -150,8 +152,37 @@ def render_data_explorer(df: pd.DataFrame) -> None:
         key="explorer-include-changes",
     )
 
+    include_absolute = False
+    include_percentage = False
+
+    if include_changes:
+
+        change_type = st.radio(
+            "Select change type",
+            options=[
+                "Absolute changes",
+                "Percentage growth",
+                "Both",
+            ],
+            horizontal=True,
+            key="explorer-change-type",
+        )
+
+        include_absolute = change_type in [
+            "Absolute changes", "Both"
+        ]
+
+        include_percentage = change_type in [
+            "Percentage growth", "Both"
+        ]
+
     if not selected:
         st.info("Please select at least one indicator.")
         return
 
-    _render_data_table(df, selected, include_changes)
+    _render_data_table(
+        df,
+        selected,
+        include_absolute,
+        include_percentage
+    )
