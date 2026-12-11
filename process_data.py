@@ -22,9 +22,11 @@ RATE_INDICATORS = [
 ]
 
 
-def process_data():
+def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
+    raw_file = Path(raw_file)
+    output_file = Path(output_file)
 
-    with open(RAW_FILE, "r") as file:
+    with open(raw_file, "r") as file:
         data = json.load(file)
 
     if data["status"] != "REQUEST_SUCCEEDED":
@@ -120,13 +122,13 @@ def process_data():
             )
 
     # Save processed data
-    OUTPUT_FILE.parent.mkdir(
+    output_file.parent.mkdir(
         parents=True,
         exist_ok=True
     )
 
     df.to_csv(
-        OUTPUT_FILE,
+        output_file,
         index_label="date",
         float_format="%.6f"
     )
@@ -146,7 +148,7 @@ def process_data():
     print("\nLatest three months:")
     print(df[INDICATORS].tail(3))
 
-    print(f"\nProcessed data saved to:\n{OUTPUT_FILE}")
+    print(f"\nProcessed data saved to:\n{output_file}")
 
 
 if __name__ == "__main__":

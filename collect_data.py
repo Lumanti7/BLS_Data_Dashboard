@@ -30,8 +30,8 @@ SERIES = {
 }
 
 
-def collect_data():
-
+def collect_data(file_path=RAW_DIR / "bls_raw.json"):
+    
     current_year = date.today().year
 
     payload = {
@@ -61,9 +61,9 @@ def collect_data():
     if received_ids != set(SERIES):
         raise RuntimeError("One or more BLS series are missing.")
 
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    file_path = Path(file_path)
 
-    file_path = RAW_DIR / "bls_raw.json"
+    file_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(file_path, "w") as file:
         json.dump(data, file, indent=4)
