@@ -2,7 +2,7 @@ name: Update BLS Data
 
 on:
   workflow_dispatch:
-  inputs:
+    inputs:
       publish:
         description: "Publish updated data to production"
         required: false
@@ -54,7 +54,7 @@ jobs:
             data/staging/bls_data_merged.csv
           if-no-files-found: error
           retention-days: 7
-          
+
       - name: Publish updated data
         if: ${{ inputs.publish && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
