@@ -31,6 +31,13 @@ jobs:
             --raw-file data/staging/bls_raw_new.json \
             --output-file data/staging/bls_data_new.csv
 
+      - name: Merge historical and incoming data
+        run: |
+          python merge_data.py \
+            --old-file data/processed/bls_data.csv \
+            --new-file data/staging/bls_data_new.csv \
+            --output-file data/staging/bls_data_merged.csv
+
       - name: Upload generated files
         uses: actions/upload-artifact@v7
         with:
@@ -38,5 +45,6 @@ jobs:
           path: |
             data/staging/bls_raw_new.json
             data/staging/bls_data_new.csv
+            data/staging/bls_data_merged.csv
           if-no-files-found: error
           retention-days: 7
