@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from .panels import render_chart
+from .panels import render_chart, render_metric
 
 
 def render_national_overview(df: pd.DataFrame) -> None:
@@ -22,37 +22,56 @@ def _render_metrics(latest: pd.Series) -> None:
 
     col1, col2, col3, col4, col5 = st.columns(5)
 
+    with col1:
+        render_metric(
+            "nonfarm",
+            "Nonfarm Employment",
+            latest["nonfarm_employment"] / 1000,
+            latest["nonfarm_employment_mom_change"] * 1000,
+            value_format="{:.2f} M",
+            delta_format="{:+,.0f} jobs",
+        )
 
-    col1.container(key="panel-nonfarm-metric", border=True).metric(
-        label="Nonfarm Employment",
-        value=f"{latest['nonfarm_employment'] / 1000:.2f} M",
-        delta=f"{latest['nonfarm_employment_mom_change'] * 1000:+,.0f} jobs",
-    )
+    with col2:
+        render_metric(
+            "unemployment",
+            "Unemployment Rate",
+            latest["unemployment_rate"],
+            latest["unemployment_rate_mom_change"],
+            value_format="{:.1f}%",
+            delta_format="{:+.1f} pp",
+            delta_color="inverse",
+        )
 
-    col2.container(key="panel-unemployment-metric", border=True).metric(
-        label="Unemployment Rate",
-        value=f"{latest['unemployment_rate']:.1f}%",
-        delta=f"{latest['unemployment_rate_mom_change']:+.1f} pp",
-        delta_color="inverse",
-    )
+    with col3:
+        render_metric(
+            "participation",
+            "Labor Force Participation",
+            latest["labor_force_participation"],
+            latest["labor_force_participation_mom_change"],
+            value_format="{:.1f}%",
+            delta_format="{:+.1f} pp",
+        )
 
-    col3.container(key="panel-participation-metric", border=True).metric(
-        label="Labor Force Participation",
-        value=f"{latest['labor_force_participation']:.1f}%",
-        delta=f"{latest['labor_force_participation_mom_change']:+.1f} pp",
-    )
+    with col4:
+        render_metric(
+            "employment-ratio",
+            "Employment-Population Ratio",
+            latest["employment_population_ratio"],
+            latest["employment_population_ratio_mom_change"],
+            value_format="{:.1f}%",
+            delta_format="{:+.1f} pp",
+        )
 
-    col4.container(key="panel-employment-ratio-metric", border=True).metric(
-        label="Employment-Population Ratio",
-        value=f"{latest['employment_population_ratio']:.1f}%",
-        delta=f"{latest['employment_population_ratio_mom_change']:+.1f} pp",
-    )
-
-    col5.container(key="panel-earnings-metric", border=True).metric(
-        label="Average Hourly Earnings",
-        value=f"${latest['average_hourly_earnings']:.2f}",
-        delta=f"{latest['average_hourly_earnings_mom_change']:+.2f} USD",
-    )
+    with col5:
+        render_metric(
+            "earnings",
+            "Average Hourly Earnings",
+            latest["average_hourly_earnings"],
+            latest["average_hourly_earnings_mom_change"],
+            value_format="${:.2f}",
+            delta_format="{:+.2f} USD",
+        )
 
     st.caption(
         "Source: US Bureau of Labor Statistics | "

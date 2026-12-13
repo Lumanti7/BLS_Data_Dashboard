@@ -1,3 +1,6 @@
+from typing import Literal
+
+import pandas as pd
 import streamlit as st
 from plotly.graph_objects import Figure
 
@@ -15,6 +18,26 @@ def apply_panel_styles() -> None:
         }}
         </style>
         """
+    )
+
+
+def render_metric(
+    key: str,
+    label: str,
+    value: float,
+    delta: float,
+    *,
+    value_format: str,
+    delta_format: str,
+    delta_color: Literal["normal", "inverse"] = "normal",
+) -> None:
+    missing_delta = pd.isna(delta)
+    st.container(key=f"panel-{key}-metric", border=True).metric(
+        label=label,
+        value="Unavailable" if pd.isna(value) else value_format.format(value),
+        delta="Unavailable" if missing_delta else delta_format.format(delta),
+        delta_color="off" if missing_delta else delta_color,
+        delta_arrow="off" if missing_delta else "auto",
     )
 
 
