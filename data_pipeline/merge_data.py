@@ -1,23 +1,23 @@
 import argparse
+from pathlib import Path
+
 import pandas as pd
 
-from pathlib import Path
-from process_data import INDICATORS, calculate_changes
-
-
-BASE_DIR = Path(__file__).resolve().parent
-
-OLD_FILE = BASE_DIR / "data" / "processed" / "bls_data.csv"
-
-NEW_FILE = BASE_DIR / "data" / "staging" / "bls_data_new.csv"
-
-MERGED_FILE = BASE_DIR / "data" / "staging" / "bls_data_merged.csv"
+from .config import (
+    CSV_FLOAT_FORMAT,
+    INDICATORS,
+    MONTHLY_FREQUENCY,
+    PROCESSED_FILE,
+    STAGED_MERGED_FILE,
+    STAGED_PROCESSED_FILE,
+)
+from .process_data import calculate_changes
 
 
 def merge_data(
-    old_file=OLD_FILE,
-    new_file=NEW_FILE,
-    output_file=MERGED_FILE
+    old_file=PROCESSED_FILE,
+    new_file=STAGED_PROCESSED_FILE,
+    output_file=STAGED_MERGED_FILE
 ):
 
     old_file = Path(old_file)
@@ -84,7 +84,7 @@ def merge_data(
     # Prefer newly collected observations
     merged_df = merged_df[~merged_df.index.duplicated(keep="last")]
 
-    merged_df = merged_df.sort_index().asfreq("MS")
+    merged_df = merged_df.sort_index().asfreq(MONTHLY_FREQUENCY)
 
     merged_df = calculate_changes(merged_df)
 
@@ -106,7 +106,7 @@ def merge_data(
     merged_df.to_csv(
         output_file,
         index_label="date",
-        float_format="%.6f"
+        float_format=CSV_FLOAT_FORMAT
     )
 
     # Print summary
@@ -134,19 +134,19 @@ if __name__ == "__main__":
     parser.add_argument(
         "--old-file",
         type=Path,
-        default=OLD_FILE
+        default=PROCESSED_FILE
     )
 
     parser.add_argument(
         "--new-file",
         type=Path,
-        default=NEW_FILE
+        default=STAGED_PROCESSED_FILE
     )
 
     parser.add_argument(
         "--output-file",
         type=Path,
-        default=MERGED_FILE
+        default=STAGED_MERGED_FILE
     )
 
     args = parser.parse_args()

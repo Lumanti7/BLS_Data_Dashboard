@@ -1,21 +1,14 @@
 import argparse
-
 from pathlib import Path
-from collect_data import collect_data
-from process_data import process_data
 
-
-BASE_DIR = Path(__file__).resolve().parent
-
-STAGING_DIR = BASE_DIR / "data" / "staging"
-
-NEW_RAW_FILE = STAGING_DIR / "bls_raw_new.json"
-NEW_PROCESSED_FILE = STAGING_DIR / "bls_data_new.csv"
+from .collect_data import collect_data
+from .config import STAGED_PROCESSED_FILE, STAGED_RAW_FILE
+from .process_data import process_data
 
 
 def update_data(
-    raw_file=NEW_RAW_FILE,
-    output_file=NEW_PROCESSED_FILE
+    raw_file=STAGED_RAW_FILE,
+    output_file=STAGED_PROCESSED_FILE
 ):
 
     raw_file = Path(raw_file)
@@ -46,14 +39,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--raw-file",
         type=Path,
-        default=NEW_RAW_FILE,
+        default=STAGED_RAW_FILE,
         help="Path to save the raw JSON data."
     )
 
     parser.add_argument(
         "--output-file",
         type=Path,
-        default=NEW_PROCESSED_FILE,
+        default=STAGED_PROCESSED_FILE,
         help="Path to save the processed CSV data."
     )
 

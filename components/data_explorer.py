@@ -1,8 +1,10 @@
 import pandas as pd
 import streamlit as st
 
+from data_pipeline.config import INDICATORS, RATE_INDICATORS
 
-INDICATORS = {
+
+INDICATOR_LABELS = {
     "nonfarm_employment": "Nonfarm Employment",
     "unemployment_rate": "Unemployment Rate",
     "labor_force_participation": "Labor Force Participation",
@@ -13,13 +15,6 @@ INDICATORS = {
     "education_health_employment": "Education and Health",
     "leisure_hospitality_employment": "Leisure and Hospitality",
 }
-
-
-RATE_INDICATORS = [
-    "unemployment_rate",
-    "labor_force_participation",
-    "employment_population_ratio",
-]
 
 
 def _render_data_table(
@@ -34,7 +29,7 @@ def _render_data_table(
 
     for indicator in selected:
 
-        name = INDICATORS[indicator]
+        name = INDICATOR_LABELS[indicator]
 
         # Define units
         if indicator in RATE_INDICATORS:
@@ -136,13 +131,13 @@ def render_data_explorer(df: pd.DataFrame) -> None:
 
     selected = st.multiselect(
         label="Select indicators",
-        options=list(INDICATORS.keys()),
+        options=INDICATORS,
         default=[
             "nonfarm_employment",
             "unemployment_rate",
             "average_hourly_earnings",
         ],
-        format_func=lambda x: INDICATORS[x],
+        format_func=lambda x: INDICATOR_LABELS[x],
         key="explorer-indicators",
     )
 

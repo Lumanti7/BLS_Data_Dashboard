@@ -1,15 +1,12 @@
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
-from components.national_overview import render_national_overview
-
-from components.panels import apply_panel_styles
-from components.industry_analysis import render_industry_analysis
 from components.data_explorer import render_data_explorer
-
+from components.industry_analysis import render_industry_analysis
+from components.national_overview import render_national_overview
+from components.panels import apply_panel_styles
 from components.sidebar import render_sidebar
+from data_pipeline.config import PROCESSED_FILE
 
 st.set_page_config(
     page_title="US Labor Statistics Dashboard",
@@ -17,8 +14,7 @@ st.set_page_config(
 )
 apply_panel_styles()
 
-DATA_FILE = Path(__file__).resolve().parent / "data" / "processed" / "bls_data.csv"
-df = pd.read_csv(DATA_FILE, parse_dates=["date"])
+df = pd.read_csv(PROCESSED_FILE, parse_dates=["date"])
 df = df.sort_values("date").reset_index(drop=True)
 df = render_sidebar(df)
 

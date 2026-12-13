@@ -1,13 +1,14 @@
 import argparse
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from datetime import datetime
-from zoneinfo import ZoneInfo
-from process_data import INDICATORS
+from .config import INDICATORS, RELEASE_TIMEZONE, STAGED_PROCESSED_FILE
 
-def verify_release_month(file_path="data/staging/bls_data_new.csv"):
-    today = datetime.now(ZoneInfo("America/New_York"))
+
+def verify_release_month(file_path=STAGED_PROCESSED_FILE):
+    today = datetime.now(ZoneInfo(RELEASE_TIMEZONE))
 
     expected_month = (
         pd.Timestamp(today.date()).to_period("M") - 1
@@ -43,7 +44,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--data-file",
         type=str,
-        default="data/staging/bls_data_new.csv",
+        default=STAGED_PROCESSED_FILE,
         help="Path to the processed CSV data."
     )
 

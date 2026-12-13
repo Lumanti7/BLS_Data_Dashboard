@@ -1,25 +1,20 @@
 import json
+from pathlib import Path
+
 import pandas as pd
 
-from pathlib import Path
-from collect_data import SERIES
+from .config import (
+    BLS_SUCCESS_STATUS,
+    CSV_FLOAT_FORMAT,
+    INDICATORS,
+    MONTHLY_FREQUENCY,
+    PROCESSED_FILE,
+    RATE_INDICATORS,
+    RAW_FILE,
+    SERIES,
+    VALID_MONTHS,
+)
 
-
-BASE_DIR = Path(__file__).resolve().parent
-
-RAW_FILE = BASE_DIR / "data" / "raw" / "bls_raw.json"
-
-OUTPUT_FILE = BASE_DIR / "data" / "processed" / "bls_data.csv"
-
-# Names of all nine indicators
-INDICATORS = list(SERIES.values())
-
-# Indicators already expressed as percentages
-RATE_INDICATORS = [
-    "unemployment_rate",
-    "labor_force_participation",
-    "employment_population_ratio"
-]
 
 def calculate_changes(df: pd.DataFrame) -> pd.DataFrame:
 
@@ -58,19 +53,17 @@ def calculate_changes(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
+def process_data(raw_file=RAW_FILE, output_file=PROCESSED_FILE):
     raw_file = Path(raw_file)
     output_file = Path(output_file)
 
     with open(raw_file, "r") as file:
         data = json.load(file)
 
-    if data["status"] != "REQUEST_SUCCEEDED":
+    if data["status"] != BLS_SUCCESS_STATUS:
         raise ValueError("Invalid BLS response.")
 
     rows = []
-
-    valid_months = [f"M{i:02d}" for i in range(1, 13)]
 
     # Extract observations from nested JSON
     for series in data["Results"]["series"]:
@@ -79,9 +72,9 @@ def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
 
         for obs in series["data"]:
 
-            if obs["period"] not in valid_months:
+            if obs["period"] not in VALID_MONTHS:
                 continue  # Skip invalid month codes
-            
+
             month = obs["period"][1:]
 
             rows.append({
@@ -124,7 +117,7 @@ def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
     df.columns.name = None
 
     # Sort chronologically and maintain monthly frequency
-    df = df.sort_index().asfreq("MS")
+    df = df.sort_index().asfreq(MONTHLY_FREQUENCY)
 
     # Pre-computation for dashboard
     df = calculate_changes(df)
@@ -138,7 +131,7 @@ def process_data(raw_file=RAW_FILE, output_file=OUTPUT_FILE):
     df.to_csv(
         output_file,
         index_label="date",
-        float_format="%.6f"
+        float_format=CSV_FLOAT_FORMAT
     )
 
     # Print data summary
