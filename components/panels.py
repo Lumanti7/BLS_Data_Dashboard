@@ -43,5 +43,16 @@ def render_metric(
 
 def render_chart(fig: Figure, key: str) -> None:
     background = _panel_background()
+    axis_color = st.get_option("theme.textColor") or "#1E293B"
+    axis_style = dict(
+        showgrid=False,
+        zeroline=False,
+        showline=True,
+        linecolor=axis_color,
+        ticks="outside",
+        tickcolor=axis_color,
+    )
     fig.update_layout(paper_bgcolor=background, plot_bgcolor=background)
+    fig.update_xaxes(**axis_style)
+    fig.update_yaxes(**axis_style)
     st.container(key=f"panel-{key}", border=True).plotly_chart(fig)
